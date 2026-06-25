@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .habits-section h2 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-habit {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-habit input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .add-habit input:focus {
+            outline: none;
+            border-color: #ef4444;
+        }
+
+        .add-habit button {
+            padding: 0.75rem 1.25rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .add-habit button:hover {
+            background: #dc2626;
+        }
+
+        .habit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: background 0.2s;
+        }
+
+        .habit-item:hover {
+            background: #f0f1f3;
+        }
+
+        .habit-info {
+            flex: 1;
+        }
+
+        .habit-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .habit-streak {
+            font-size: 0.85rem;
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .streak-number {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .habit-actions button {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-check {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-check:hover {
+            background: #059669;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .heatmap-section h2 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .heatmap-container {
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .heatmap {
+            display: grid;
+            gap: 0.25rem;
+            background: white;
+        }
+
+        .heatmap-row {
+            display: grid;
+            grid-template-columns: repeat(53, minmax(12px, 1fr));
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        .heatmap-cell.empty {
+            background: #ebedf0;
+        }
+
+        .heatmap-cell.level-1 {
+            background: #c6e48b;
+        }
+
+        .heatmap-cell.level-2 {
+            background: #7bc96f;
+        }
+
+        .heatmap-cell.level-3 {
+            background: #239a3b;
+        }
+
+        .heatmap-cell.level-4 {
+            background: #196127;
+        }
+
+        .heatmap-label {
+            font-size: 0.75rem;
+            color: #999;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .months-row {
+            display: grid;
+            grid-template-columns: repeat(53, minmax(12px, 1fr));
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.7rem;
+            color: #999;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .heatmap-cell:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Habit Tracker</h1>
+            <p>Build consistency, one day at a time</p>
+        </header>
+
+        <div class="main-grid">
+            <div class="card habits-section">
+                <h2>Your Habits</h2>
+                <div class="add-habit">
+                    <input type="text" id="habitInput" placeholder="Add a new habit...">
+                    <button onclick="addHabit()">Add</button>
+                </div>
+                <div id="habitsList"></div>
+                <div id="emptyState" class="empty-state">
+                    <p>No habits yet. Add one to get started!</p>
+                </div>
+            </div>
+
+            <div class="card heatmap-section">
+                <h2>Activity Heatmap</h2>
+                <div id="heatmapContainer" class="heatmap-container">
+                    <div class="heatmap-legend">
+                        <span>Less</span>
+                        <div class="legend-item">
+                            <div class="legend-box empty"></div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box level-1"></div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box level-2"></div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box level-3"></div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box level-4"></div>
+                        </div>
+                        <span>More</span>
+                    </div>
+                    <div id="heatmap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let habits = [
+            { id: 1, name: 'Exercise', completedDates: [] },
+            { id: 2, name: 'Read', completedDates: [] },
+            { id: 3, name: 'Meditate', completedDates: [] }
+        ];
+        let nextId = 4;
+
+        // Initialize
+        document.getElementById('habitInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addHabit();
+        });
+
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            habits.push({
+                id: nextId++,
+                name,
+                completedDates: []
+            });
+
+            input.value = '';
+            render();
+        }
+
+        function deleteHabit(id) {
+            habits = habits.filter(h => h.id !== id);
+            render();
+        }
+
+        function toggleDay(habitId, date) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            const dateStr = date.toISOString().split('T')[0];
+            const idx = habit.completedDates.indexOf(dateStr);
+            if (idx > -1) {
+                habit.completedDates.splice(idx, 1);
+            } else {
+                habit.completedDates.push(dateStr);
+            }
+            render();
+        }
+
+        function markToday(habitId) {
+            const today = new Date();
+            toggleDay(habitId, today);
+        }
+
+        function getStreak(habitId) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit || habit.completedDates.length === 0) return 0;
+
+            const dates = habit.completedDates
+                .map(d => new Date(d))
+                .sort((a, b) => b - a);
+
+            let streak = 0;
+            let current = new Date();
+            current.setHours(0, 0, 0, 0);
+
+            for (const date of dates) {
+                const checkDate = new Date(date);
+                checkDate.setHours(0, 0, 0, 0);
+
+                const diff = (current - checkDate) / (1000 * 60 * 60 * 24);
+                if (diff === streak) {
+                    streak++;
+                    current = new Date(checkDate);
+                } else if (diff > streak) {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+
+        function getCompletionCount(date) {
+            let count = 0;
+            const dateStr = date.toISOString().split('T')[0];
+            for (const habit of habits) {
+                if (habit.completedDates.includes(dateStr)) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        function renderHabitsList() {
+            const list = document.getElementById('habitsList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (habits.length === 0) {
+                list.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            list.innerHTML = habits.map(habit => {
+                const streak = getStreak(habit.id);
+                const today = new Date().toISOString().split('T')[0];
+                const completedToday = habit.completedDates.includes(today);
+
+                return `
+                    <div class="habit-item">
+                        <div class="habit-info">
+                            <div class="habit-name">${habit.name}</div>
+                            <div class="habit-streak">
+                                🔥 <span class="streak-number">${streak}</span> day streak
+                            </div>
+                        </div>
+                        <div class="habit-actions">
+                            <button class="btn-check" onclick="markToday(${habit.id})" style="background: ${completedToday ? '#059669' : '#10b981'}">
+                                ${completedToday ? '✓ Done' : 'Mark Done'}
+                            </button>
+                            <button class="btn-delete" onclick="deleteHabit(${habit.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHeatmap() {
+            const heatmapDiv = document.getElementById('heatmap');
+
+            // Generate last 52 weeks of data
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - (52 * 7 - 1));
+
+            const weeks = [];
+            let currentWeek = [];
+            let current = new Date(startDate);
+
+            // Align to Sunday
+            while (current.getDay() !== 0) {
+                currentWeek.push(null);
+                current.setDate(current.getDate() - 1);
+            }
+            current = new Date(startDate);
+            while (current.getDay() !== 0) {
+                current.setDate(current.getDate() - 1);
+            }
+
+            // Build weeks
+            while (current <= today) {
+                if (currentWeek.length === 7) {
+                    weeks.push([...currentWeek]);
+                    currentWeek = [];
+                }
+                currentWeek.push(new Date(current));
+                current.setDate(current.getDate() + 1);
+            }
+            if (currentWeek.length > 0) {
+                while (currentWeek.length < 7) {
+                    currentWeek.push(null);
+                }
+                weeks.push(currentWeek);
+            }
+
+            // Render heatmap
+            let html = '<div class="months-row">';
+            const monthLabels = new Set();
+            let lastMonth = -1;
+
+            for (let i = 0; i < weeks.length; i++) {
+                const firstDate = weeks[i].find(d => d);
+                if (firstDate && firstDate.getMonth() !== lastMonth) {
+                    const monthName = firstDate.toLocaleDateString('en-US', { month: 'short' });
+                    html += `<div style="grid-column: span 1; font-size: 0.7rem; color: #999;">${monthName}</div>`;
+                    lastMonth = firstDate.getMonth();
+                } else {
+                    html += '<div></div>';
+                }
+            }
+            html += '</div>';
+
+            // Add rows for each day of week
+            for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
+                html += '<div class="heatmap-row">';
+                for (let weekIdx = 0; weekIdx < weeks.length; weekIdx++) {
+                    const date = weeks[weekIdx][dayOfWeek];
+                    if (!date) {
+                        html += '<div class="heatmap-cell empty"></div>';
+                        continue;
+                    }
+
+                    const count = getCompletionCount(date);
+                    const maxHabits = habits.length || 1;
+                    const level = count === 0 ? 'empty' : `level-${Math.min(4, Math.ceil(count / Math.max(1, Math.ceil(maxHabits / 4))))}`;
+                    const dateStr = date.toISOString().split('T')[0];
+                    const dateDisplay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+                    html += `<div class="heatmap-cell ${level}" title="${dateDisplay}: ${count}/${habits.length} habits"></div>`;
+                }
+                html += '</div>';
+            }
+
+            heatmapDiv.innerHTML = html;
+        }
+
+        function render() {
+            renderHabitsList();
+            renderHeatmap();
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
